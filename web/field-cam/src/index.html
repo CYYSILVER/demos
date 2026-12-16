@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101315">
+<title>FIELD CAM · 04 号泵站</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23131718' rx='8'/%3E%3Cpath fill='%23ff9d35' d='M4 30L12 10h6l-8 20zm10 0l8-20h6l-8 20zm10 0l8-20h6l-8 20z'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body data-state="boot" data-view="body">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="10" r="4"/><path d="M10 18h4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="i-go" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1" d="M6 4l14 8-14 8z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="i-light" viewBox="0 0 24 24"><path d="M6 3h12v5l-3 4v9H9v-9L6 8Zm0 4h12m-6 6v2"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.3 8.3 0 1 1 2 8"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path d="M2 8V3h6m8 0h6v5m0 8v5h-6m-8 0H2v-5"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .3-1 2m0 3h.01"/></symbol>
+</svg>
+<canvas tabindex="-1" id="viewport" aria-label="泵站三维场景"></canvas>
+<div id="boot"><div class="loader"><b class="slash"></b> FIELD CAM</div><span id="message">正在载入 04 号泵站…</span></div>
+<main>
+<div class="shade"></div>
+<div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header>
+  <div class="record"><i></i><b>REC</b><time id="clock">00:00:00</time></div>
+  <div id="views" role="group" aria-label="视角切换">
+    <button id="body" aria-pressed="true" title="随身视角 (V)"><svg><use href="#i-cam"/></svg>随身视角</button>
+    <button id="fps" aria-pressed="false" title="传统 FPS (V)"><svg><use href="#i-eye"/></svg>传统 FPS</button>
+  </div>
+  <nav>
+    <button class="icon" id="sound" aria-label="打开声音" title="打开声音 (M)" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
+    <button class="icon" id="settings" aria-label="镜头设置" title="镜头设置 (P)" aria-expanded="false"><svg><use href="#i-sliders"/></svg></button>
+    <button class="icon" id="full" aria-label="全屏" title="全屏"><svg><use href="#i-full"/></svg></button>
+    <button class="icon" id="pause" aria-label="暂停" title="暂停 (Esc)"><svg><use href="#i-pause"/></svg></button>
+  </nav>
+</header>
+<section class="menu">
+  <div class="location"><b class="slash"></b>04 号泵站 <span>/</span> <span>PUMP STATION</span></div>
+  <h1>FIELD CAM</h1>
+  <div class="actions">
+    <button class="primary" id="start"><span>进入场景</span><svg><use href="#i-go"/></svg></button>
+    <button class="secondary" id="tour"><svg><use href="#i-play"/></svg>自动漫游</button>
+    <button class="icon" id="reset" title="返回起点 (R)" aria-label="返回起点"><svg><use href="#i-reset"/></svg></button>
+  </div>
+</section>
+<footer>
+  <div class="keys">
+    <span><kbd>WASD</kbd> 移动</span><span><kbd>Shift</kbd> 跑步</span><span><kbd>右键</kbd> 稳定镜头</span><span><kbd>F</kbd> 手电</span><span><kbd>V</kbd> 切换视角</span><span class="reticle-tip"><kbd>X</kbd> 手电准心</span><span class="distortion-tip"><kbd>G</kbd> 鱼眼畸变</span><span><kbd>Esc</kbd> 暂停</span>
+  </div>
+  <span class="touch-tip">左侧摇杆移动，右侧滑动视角</span>
+  <button id="help"><svg><use href="#i-info"/></svg> 操作说明</button>
+</footer>
+<div class="stamp"><b class="slash"></b><span id="stampMode">BODY CAM</span><span> / </span>PS–04</div>
+<div id="device"><svg><use href="#i-light"/></svg><span>ON</span></div>
+<div class="tour-bar">
+  <button id="stop"><svg><use href="#i-stop"/></svg>结束漫游</button>
+  <div class="tour-tip"><kbd>V</kbd> 切换视角</div>
+  <button id="take"><span>接管</span><svg><use href="#i-go"/></svg></button>
+</div>
+<div id="tip" role="status"></div>
+<section id="analysis" hidden>
+  <div class="dial"><i></i><b></b></div>
+  <div><strong>手电相对镜头</strong> <small id="framerate"></small><div class="readings"><span id="horizontal"></span><span id="vertical"></span></div></div>
+</section>
+<div class="touch">
+  <div id="stick"><i></i></div>
+  <div class="touch-tools">
+    <button class="icon" id="touchLight" aria-label="开关手电"><svg><use href="#i-light"/></svg></button>
+    <button class="icon" id="touchFocus" aria-label="稳定镜头"><svg><use href="#i-focus"/></svg></button>
+  </div>
+</div>
+</main>
+<div id="veil" hidden></div>
+<aside id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" hidden>
+  <div class="panel-title"><h2 id="panelTitle">镜头设置</h2><button class="icon" id="close" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+  <section id="adjust">
+    <label class="toggle switch-control">
+      <span>鱼眼畸变 <kbd aria-hidden="true">G</kbd></span>
+      <input type="checkbox" id="distortion" aria-label="鱼眼畸变" aria-keyshortcuts="G" checked>
+    </label>
+    <label class="toggle switch-control">
+      <span>手电筒准心 <kbd aria-hidden="true">X</kbd></span>
+      <input type="checkbox" id="reticle" aria-label="手电筒准心" aria-keyshortcuts="X">
+    </label>
+    <div id="sliders"></div>
+    <label class="toggle"><span>显示手电偏角</span><input type="checkbox" id="readout"></label>
+    <p id="settingHint">手电先转，身体和镜头随后跟上。把晃动强度调到 0 就能关掉步伐起伏和自动侧倾。</p>
+    <button id="restore"><svg><use href="#i-reset"/></svg>恢复默认参数</button>
+  </section>
+  <section id="instructions" hidden>
+    <p>轻移鼠标，观察光斑和窗框的相对运动。按 V 切换到传统 FPS，比较画面跟手的速度。</p>
+    <div id="guide"></div>
+    <p>浏览器未锁定鼠标时，按住左键拖动视角。触屏下使用左侧摇杆移动，在右侧滑动转向。</p>
+  </section>
+</aside>
+<noscript>请启用 JavaScript 运行此演示。</noscript>
+<!--credit-->
+<script>/*JS*/</script>
+</body>
+</html>

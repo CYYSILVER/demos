@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.jpg binary
+*.webp binary
+docs/field-cam/index.html linguist-generated=true -diff

@@ -16,7 +16,9 @@ const navigation = new Set([
   'ShiftRight',
   'ControlLeft',
 ]);
-function bindStick(stick) {
+
+/** 触屏摇杆，返回释放当前指针的函数。 */
+export function bindStick(stick) {
   const control = element('stick'),
     knob = control.querySelector('i');
   let pointer = null;

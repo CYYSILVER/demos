@@ -101,6 +101,9 @@ void main(){
   n=normalize(n+(tangent*bump.x+bitangent*bump.y)*1.2);
   vec3 sun=normalize(vec3(-1.,.56,-.45));
   light*=clamp(1.+.83*dot(n-wNorm,sun),.63,1.53);
+#ifdef AMBIENT_ONLY
+  vec3 color=square(base)*light;
+#else
   vec3 beamDelta=wPos-torchPosition;
   float beamDist=length(beamDelta);
   vec3 beamDir=beamDelta/max(.001,beamDist);
@@ -109,6 +112,7 @@ void main(){
   light+=spot*(.075+.925*diffuse)*vec3(1.,.949,.852);
   vec3 color=square(base)*light;
   color+=gloss*spot*pow(sat(dot(n,normalize(-beamDir-view))),22.)*.65;
+#endif
   vec3 reflectedRay=reflect(view,n);
   float window=pow(sat(-reflectedRay.x),5.)*smoothstep(-.1,.15,reflectedRay.y);
   color+=gloss*(.13+light.b*.2)*window*vec3(.58,.84,1.);

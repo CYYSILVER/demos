@@ -91,7 +91,7 @@ function addParticles(scene, time) {
   scene.add(new Points(geo, material));
 }
 
-function postPass(frame, uniforms, viewCamera) {
+function postPass({ frame, uniforms, viewCamera, filter, hudDirection }) {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
   const material = new ShaderMaterial({
@@ -100,6 +100,9 @@ function postPass(frame, uniforms, viewCamera) {
       grainTime: { value: 0 },
       depthMap: uniforms.depthMap,
       lightToCamera: { value: new Matrix4() },
+      hudPoint: { value: new Vector2() },
+      hudFocus: { value: 0 },
+      hudSize: { value: 1 },
       reticleVisible: { value: false },
       pixelRatio: { value: 1 },
       warp: { value: 0 },
@@ -107,19 +110,47 @@ function postPass(frame, uniforms, viewCamera) {
       resolution: { value: new Vector2() },
       exposure: { value: 1.03 },
     },
+    defines: filter ? { VIEW_MODEL: 1 } : {},
     vertexShader: lensVertex,
     fragmentShader: lensShader,
     depthTest: false,
     depthWrite: false,
   });
-  scene.add(new Mesh(new PlaneGeometry(2, 2), material));
+  const quad = new Mesh(new PlaneGeometry(2, 2), material);
+  const viewDirection = new Vector3();
+  scene.add(quad);
+  const sampled =
+    filter &&
+    new ShaderMaterial({
+      defines: { SAMPLE_GLASS: 1, VIEW_MODEL: 1 },
+      uniforms: { ...material.uniforms, ...filter.uniforms },
+      vertexShader: lensVertex,
+      fragmentShader: filter.shader + '\n' + lensShader,
+      depthTest: false,
+      depthWrite: false,
+    });
   function draw(renderer, s, dt) {
+    quad.material = filter?.enabled() ? sampled : material;
     const u = material.uniforms;
     u.resolution.value.set(frame.width, frame.height);
     u.warp.value = s.warp;
-    u.reticleVisible.value = s.reticleVisible;
-    if (s.reticleVisible) {
+    u.reticleVisible.value = !!s.reticleVisible;
+    if (s.reticleVisible && hudDirection) {
+      // 屏幕准心在最后一步绘制，独立于场景、镜片和是否启用局部重绘。
+      viewDirection.copy(hudDirection).transformDirection(viewCamera.matrixWorldInverse);
+      if (viewDirection.z < -0.001) {
+        viewDirection.applyMatrix4(viewCamera.projectionMatrix);
+        u.hudPoint.value.set(viewDirection.x, viewDirection.y);
+        u.hudFocus.value = s.third ? 0 : s.focus;
+        u.hudSize.value = s.size || 1;
+      } else {
+        u.reticleVisible.value = false;
+      }
+    }
+    if (u.reticleVisible.value) {
       u.pixelRatio.value = frame.width / Math.max(1, renderer.domElement.clientWidth);
+    }
+    if (s.reticleVisible && !hudDirection) {
       u.lightToCamera.value
         .copy(uniforms.lightSpace.value)
         .invert()
@@ -138,8 +169,8 @@ function postPass(frame, uniforms, viewCamera) {
 }
 const mipOptions = { minFilter: LinearMipMapLinearFilter, generateMipmaps: true };
 
-/** 实时绘制手电投影、地面反射、场景和镜头后处理。 */
-export async function createRenderer(canvas, world) {
+/** 两个入口使用同一场景与反射，随身道具只负责自己额外需要的绘制。 */
+export async function createRenderer(canvas, world, createDevice = handRig) {
   const renderer = new WebGLRenderer({
     canvas,
     alpha: false,
@@ -192,8 +223,19 @@ export async function createRenderer(canvas, world) {
   shadows.add(new Mesh(solids, depthMaterial), new Mesh(floor.geometry, depthMaterial));
   addFlares(scene, world.flares);
   addParticles(scene, uniforms.time);
-  const hand = handRig(uniforms);
-  const post = postPass(frame, uniforms, camera);
+  const hand = createDevice(uniforms, world);
+  const context = { renderer, camera, scene, frame };
+  if (hand.unlit) {
+    uniforms.torchPower.value = 0;
+    material.defines.AMBIENT_ONLY = 1;
+  }
+  const post = postPass({
+    frame,
+    uniforms,
+    viewCamera: camera,
+    filter: hand.filter,
+    hudDirection: hand.hudDirection,
+  });
   const forward = new Vector3(),
     target = new Vector3();
   function resize(scale = 1) {
@@ -207,6 +249,7 @@ export async function createRenderer(canvas, world) {
     mirror.setSize(Math.max(1, Math.floor(w * 0.39)), Math.max(1, Math.floor(h * 0.39)));
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    hand.resize?.(context);
   }
   resize();
   function drawShadow() {
@@ -239,21 +282,29 @@ export async function createRenderer(canvas, world) {
     uniforms.reflection.value = mirror.texture;
   }
   function draw(s, dt) {
-    camera.rotation.copy(s.orientation);
-    camera.position.copy(s.camera);
     camera.fov = s.fov;
+    if (hand.pose) hand.pose(s, camera, dt);
+    else {
+      camera.rotation.copy(s.orientation);
+      camera.position.copy(s.camera);
+    }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     uniforms.time.value = s.time;
-    uniforms.torchPower.value = MathUtils.damp(uniforms.torchPower.value, +s.torch, 46, dt);
+    if (!hand.unlit)
+      uniforms.torchPower.value = MathUtils.damp(uniforms.torchPower.value, +s.torch, 46, dt);
     uniforms.focus.value = s.focus;
     hand.update(s, camera);
     if (uniforms.torchPower.value > 0.001) drawShadow();
     drawMirror();
+    hand.beforeScene?.(context);
     renderer.setRenderTarget(frame);
     renderer.clear();
+    // 场景与前景在同一目标上绘制。只在合成结束时生成一次辉光后处理需要的 mipmap。
+    frame.texture.generateMipmaps = false;
     renderer.render(scene, camera);
-    renderer.clearDepth();
+    frame.texture.generateMipmaps = true;
+    if (!hand.pose) renderer.clearDepth();
     renderer.render(hand.scene, camera);
     post(renderer, s, dt);
   }

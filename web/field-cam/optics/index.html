@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101315">
+<title>OPTIC CAM · 全息与 3 倍镜</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23131718' rx='8'/%3E%3Ccircle cx='20' cy='20' r='13' stroke='%23ffad43' stroke-width='3' fill='none'/%3E%3Ccircle cx='20' cy='20' r='3' fill='%23ffad43'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body data-state="boot">
+<!--icons-->
+<canvas tabindex="-1" id="viewport" aria-label="泵站三维场景"></canvas>
+<div id="boot"><div class="loader"><b class="slash"></b> OPTIC CAM</div><span id="message">正在载入 04 号泵站…</span></div>
+<main>
+  <div class="shade"></div>
+  <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <header>
+    <div class="record"><i></i><b>REC</b><time id="clock">00:00:00</time></div>
+    <div id="views" role="group" aria-label="镜片切换">
+      <button id="holo" aria-pressed="true" title="全息镜 (1)"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/><circle cx="12" cy="12" r="3"/></svg>全息 <strong>1×</strong></button>
+      <button id="triple" aria-pressed="false" title="3 倍镜 (3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2 12h6m8 0h6M12 2v6m0 8v6"/></svg>倍镜 <strong>3×</strong></button>
+    </div>
+    <nav>
+      <button class="icon" id="sound" aria-label="打开声音" title="声音 (M)" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
+      <button class="icon" id="settings" aria-label="镜头设置" title="镜头设置 (P)"><svg><use href="#i-sliders"/></svg></button>
+      <button class="icon" id="full" aria-label="全屏" title="全屏"><svg><use href="#i-full"/></svg></button>
+      <button class="icon" id="pause" aria-label="暂停" title="暂停 (Esc)"><svg><use href="#i-pause"/></svg></button>
+    </nav>
+  </header>
+  <div id="angles">
+    <button id="camera" aria-pressed="false" title="切换第一、第三人称 (V)"><svg><use href="#i-eye"/></svg><span>第一人称</span><kbd>V</kbd></button>
+    <button id="orbit" hidden title="切换观察角度 (O)"><svg><use href="#i-cam"/></svg><span>后方</span><kbd>O</kbd></button>
+  </div>
+  <section class="menu">
+    <div class="location"><b class="slash"></b>04 号泵站 <span>/</span> <span>OPTICS</span></div>
+    <h1>OPTIC CAM</h1>
+    <div class="actions">
+      <button class="primary" id="preview" aria-pressed="false"><svg><use href="#i-focus"/></svg><span>开镜预览</span></button>
+      <button class="secondary" id="start"><span>进入场景</span><svg><use href="#i-go"/></svg></button>
+      <button class="icon" id="tour" aria-label="自动漫游" title="自动漫游 (T)"><svg><use href="#i-play"/></svg></button>
+    </div>
+  </section>
+  <footer>
+    <div class="keys">
+      <span><kbd>右键</kbd> 按住开镜</span><span><kbd>空格</kbd> 开镜 / 收镜</span>
+      <span><kbd>F</kbd> 切换镜片</span><span><kbd>WASD</kbd> 移动</span>
+      <span><kbd>X</kbd> HUD 准心</span><span><kbd>G</kbd> 鱼眼</span><span><kbd>Esc</kbd> 暂停</span>
+    </div>
+    <span class="touch-tip">拖动转向，点上方切换镜片</span>
+    <button id="help"><svg><use href="#i-info"/></svg> 操作说明</button>
+  </footer>
+  <div class="stamp"><b class="slash"></b><span id="viewName">BODY CAM</span><span> / </span>PS–04</div>
+  <div class="tour-bar">
+    <button id="stop"><svg><use href="#i-stop"/></svg>退出漫游</button>
+    <button id="tourFocus">开镜</button><button id="take">接管</button>
+  </div>
+  <button id="quick" class="secondary"><svg><use href="#i-focus"/></svg><span>开镜</span></button>
+  <div id="tip" role="status"></div>
+  <div id="metrics" hidden><span id="fps"></span><span id="path"></span></div>
+  <div class="touch"><div id="stick"><i></i></div></div>
+</main>
+<dialog id="options" aria-labelledby="title">
+  <div class="panel-title"><h2 id="title">镜头设置</h2><button class="icon" id="close" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+  <section id="adjust">
+    <div class="modes" role="group" aria-label="3 倍镜画质">
+      <button id="detail" aria-pressed="true">高清</button><button id="economy" aria-pressed="false">省电</button>
+    </div>
+    <p id="qualityHint"></p>
+    <label class="toggle switch-control"><span>HUD 准心 <kbd>X</kbd></span><input id="reticle" type="checkbox" checked></label>
+    <label class="toggle switch-control"><span>鱼眼畸变 <kbd>G</kbd></span><input id="distortion" type="checkbox"></label>
+    <label class="toggle switch-control"><span>镜头惯性 <kbd>J</kbd></span><input id="bodyMode" type="checkbox" checked></label>
+    <label class="toggle switch-control"><span>显示帧率与渲染模式 <kbd>I</kbd></span><input id="profile" type="checkbox"></label>
+    <div id="sliders"></div>
+    <button id="restore"><svg><use href="#i-reset"/></svg>恢复默认参数</button>
+  </section>
+  <section id="instructions" hidden>
+    <p>拖动画面向下看自己的身体和双腿。按 V 切到第三人称，按 O 绕到身侧或正面，观察行走、下蹲和开镜时的动作。</p>
+    <p>切回第一人称，用全息镜和 3 倍镜看同一块标牌。留意镜片内的字和镜外的窗框。</p>
+    <div id="guide"></div>
+    <p>第一人称预览中，移动鼠标可以改变道具朝向，拖动可转动镜头。白色 HUD 准心可单独关闭，镜片上的图案始终保留。</p>
+    <p>触屏进入场景后，左手控制摇杆，右手滑动转向，点右下角开镜。</p>
+    <button id="reset" class="secondary">返回起点</button>
+  </section>
+</dialog>
+<noscript>请启用 JavaScript 运行此演示。</noscript>
+<!--credit-->
+<script>/*JS*/</script>
+</body>
+</html>

@@ -92,7 +92,8 @@ function walk(s, keys, stick, obstacles, dt) {
   s.vz = (s.p.z - oldZ) / dt;
 }
 function moveLens(s, dt, params) {
-  const body = s.blend * (1 - s.focus * 0.77);
+  // 手电版稳定时仍保留一些自由度。光学版开镜后把眼位对齐到鼠标选中的画面位置。
+  const body = s.blend * (1 - s.focus * (params.focusFollow ?? 0.77));
   const range = degToRad(params.freedom) * body;
   const lag = body * params.response * 0.001;
   const rate = 1 / Math.max(0.0001, lag * 0.74);

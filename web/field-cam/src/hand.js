@@ -48,7 +48,8 @@ void main(){
   gl_FragColor=vec4(color,1.);
 }`;
 
-function maker() {
+/** 把同一材质的道具部件合并为一次绘制。 */
+export function maker() {
   const parts = [];
   function part(geometry, point, style, rot) {
     if (rot) geometry.rotateX(rot[0]).rotateY(rot[1]).rotateZ(rot[2]);

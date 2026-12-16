@@ -9,7 +9,7 @@ const pants = [0x444a40, 1],
 const up = new Vector3(0, 1, 0);
 
 /** 两段腿以踝关节为目标求膝盖位置，站立、行走和蹲下共用同一组关节。 */
-function poseLeg(leg, hip, ankle, bend) {
+export function poseLeg(leg, hip, ankle, bend) {
   const axis = ankle.clone().sub(hip);
   const length = axis.length();
   axis.normalize();
@@ -32,7 +32,8 @@ function poseLeg(leg, hip, ankle, bend) {
   leg.foot.position.copy(ankle);
 }
 
-function createLeg(make, material, body, side) {
+/** 两种演示使用同一套工装裤、护膝和靴子。 */
+export function createLeg(make, material, body, side) {
   const upper = make(),
     lower = make(),
     boot = make(),
